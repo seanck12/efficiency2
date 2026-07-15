@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Highway Mileage by Engine Size</title>
+
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 100vh;
+      min-height: 500px;
+      padding: 16px;
+    }
+
+    #scatter-plot {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="chart-container">
+    <div
+      id="scatter-plot"
+      role="img"
+      aria-label="Scatter plot comparing engine size and highway mileage with a linear trendline"
+    ></div>
+  </main>
+
+  <script>
+    const chartTitle = "Highway Mileage by Engine Size";
+    const xAxisTitle = "Engine Size (liters)";
+    const yAxisTitle = "Highway Mileage (mpg)";
+
+    const dataPoints = [
+      [3.2, 24],
+      [3.2, 26],
+      [3.2, 26],
+      [2.8, 26],
+      [2.5, 27],
+      [2.8, 26],
+      [5.7, 28],
+      [5.5, 14],
+      [3.5, 14],
+      [5.7, 13],
+      [1.8, 29],
+      [5, 23],
+      [6, 19],
+      [2.3, 30],
+      [3.5, 23],
+      [2.5, 26],
+      [3.4, 25],
+      [1.5, 41],
+      [2.3, 31],
+      [3, 28],
+      [1.8, 32],
+      [6.8, 16],
+      [6.8, 16],
+      [6.8, 16],
+      [2.5, 31],
+      [2.8, 29],
+      [3.2, 26],
+      [3.8, 30],
+      [5.7, 28],
+      [2.2, 34],
+      [2.4, 33],
+      [1, 47],
+      [1.3, 43],
+      [5.5, 16],
+      [2, 33],
+      [3.8, 29],
+      [4.6, 24],
+      [1.6, 37],
+      [1.6, 43],
+      [2.2, 27],
+      [1.5, 37],
+      [2, 31],
+      [4, 25],
+      [3, 24],
+      [4, 25],
+      [3.2, 29],
+      [4.3, 25],
+      [3, 25],
+      [2, 33],
+      [2.4, 30],
+      [2, 28],
+      [1.5, 40],
+      [1.8, 36],
+      [1.6, 39],
+      [2, 31],
+      [3.8, 30],
+      [5.7, 28],
+      [2.2, 34],
+      [2.4, 33],
+      [2, 27],
+      [1.9, 38],
+      [2.2, 29],
+      [2.5, 29],
+      [1.6, 37],
+      [2, 35],
+      [1.3, 43],
+      [2.2, 28],
+      [1.5, 40],
+      [2, 31],
+      [2, 31],
+      [1.8, 32],
+      [2.8, 29],
+      [1.8, 29],
+      [2.8, 27],
+      [6.8, 16],
+      [1.9, 32],
+      [2.5, 29],
+      [2.8, 29],
+      [2.8, 29],
+      [4.4, 23],
+      [1.8, 37],
+      [2, 31],
+      [2.4, 30],
+      [2.5, 27],
+      [1.6, 36],
+      [1.5, 36],
+      [2, 31],
+      [2, 32],
+      [2.5, 27],
+      [2, 39],
+      [2, 34],
+      [2.5, 28],
+      [2, 21],
+      [2, 37],
+      [2, 33],
+      [2, 31],
+      [4, 24],
+      [4, 22],
+      [1.8, 31],
+      [3, 26],
+      [2, 34],
+      [2.5, 28],
+      [2, 34],
+      [2.5, 28],
+      [2, 37],
+      [2.3, 28],
+      [2.5, 27],
+      [1.6, 34],
+      [1.8, 30],
+      [2.3, 29],
+      [2.8, 27],
+      [4.3, 23],
+      [5, 22],
+      [6, 19],
+      [2.4, 31],
+      [2.4, 30],
+      [3.4, 28],
+      [2, 39],
+      [2.4, 30],
+      [3.4, 28],
+      [1.9, 38],
+      [2.2, 29],
+      [2.5, 27],
+      [2.2, 32],
+      [3, 28],
+      [1.8, 38],
+      [2, 31],
+      [2, 32],
+      [2.8, 26],
+      [2, 31],
+      [2.8, 26],
+      [2.3, 28]
+    ];
+
+    const xValues = dataPoints.map(point => point[0]);
+    const yValues = dataPoints.map(point => point[1]);
+
+    // Calculate the least-squares linear regression.
+    const numberOfPoints = xValues.length;
+
+    const meanX =
+      xValues.reduce((total, value) => total + value, 0) /
+      numberOfPoints;
+
+    const meanY =
+      yValues.reduce((total, value) => total + value, 0) /
+      numberOfPoints;
+
+    let numerator = 0;
+    let denominator = 0;
+
+    for (let i = 0; i < numberOfPoints; i++) {
+      numerator +=
+        (xValues[i] - meanX) *
+        (yValues[i] - meanY);
+
+      denominator +=
+        Math.pow(xValues[i] - meanX, 2);
+    }
+
+    const slope = numerator / denominator;
+    const intercept = meanY - slope * meanX;
+
+    const minimumX = Math.min(...xValues);
+    const maximumX = Math.max(...xValues);
+
+    const trendlineXValues = [
+      minimumX,
+      maximumX
+    ];
+
+    const trendlineYValues = [
+      slope * minimumX + intercept,
+      slope * maximumX + intercept
+    ];
+
+    const equationSign = intercept >= 0 ? "+" : "−";
+
+    const trendlineEquation =
+      `y = ${slope.toFixed(2)}x ${equationSign} ` +
+      `${Math.abs(intercept).toFixed(2)}`;
+
+    const scatterTrace = {
+      x: xValues,
+      y: yValues,
+
+      type: "scatter",
+      mode: "markers",
+
+      name: "Vehicles",
+
+      marker: {
+        size: 8,
+        color: "#4f46e5",
+        opacity: 0.82,
+        line: {
+          color: "#312e81",
+          width: 1
+        }
+      },
+
+      hovertemplate:
+        "<b>Engine Size:</b> %{x:.1f} liters<br>" +
+        "<b>Highway Mileage:</b> %{y:.0f} mpg" +
+        "<extra></extra>"
+    };
+
+    const trendlineTrace = {
+      x: trendlineXValues,
+      y: trendlineYValues,
+
+      type: "scatter",
+      mode: "lines",
+
+      name: "Linear Trendline",
+
+      line: {
+        color: "#dc2626",
+        width: 3
+      },
+
+      hovertemplate:
+        "<b>Linear Trendline</b><br>" +
+        trendlineEquation +
+        "<extra></extra>"
+    };
+
+    const layout = {
+      title: {
+        text: chartTitle,
+        x: 0.5,
+        xanchor: "center",
+        font: {
+          family: "Arial, Helvetica, sans-serif",
+          size: 24,
+          color: "#111827"
+        }
+      },
+
+      paper_bgcolor: "#ffffff",
+      plot_bgcolor: "#ffffff",
+
+      margin: {
+        l: 85,
+        r: 35,
+        t: 85,
+        b: 80
+      },
+
+      hovermode: "closest",
+
+      showlegend: true,
+
+      legend: {
+        x: 1,
+        y: 1,
+        xanchor: "right",
+        yanchor: "top",
+        bgcolor: "rgba(255,255,255,0.85)",
+        bordercolor: "#d1d5db",
+        borderwidth: 1,
+        font: {
+          size: 13,
+          color: "#111827"
+        }
+      },
+
+      xaxis: {
+        title: {
+          text: xAxisTitle,
+          standoff: 16,
+          font: {
+            size: 17,
+            color: "#111827"
+          }
+        },
+
+        tickfont: {
+          size: 13,
+          color: "#374151"
+        },
+
+        tickformat: ".1f",
+        dtick: 0.5,
+        rangemode: "tozero",
+
+        showgrid: true,
+        gridcolor: "#e5e7eb",
+        gridwidth: 1,
+
+        showline: true,
+        linecolor: "#6b7280",
+        linewidth: 1,
+
+        zeroline: false,
+        fixedrange: false
+      },
+
+      yaxis: {
+        title: {
+          text: yAxisTitle,
+          standoff: 16,
+          font: {
+            size: 17,
+            color: "#111827"
+          }
+        },
+
+        tickfont: {
+          size: 13,
+          color: "#374151"
+        },
+
+        tickformat: ".0f",
+        dtick: 5,
+        rangemode: "tozero",
+
+        showgrid: true,
+        gridcolor: "#e5e7eb",
+        gridwidth: 1,
+
+        showline: true,
+        linecolor: "#6b7280",
+        linewidth: 1,
+
+        zeroline: false,
+        fixedrange: false
+      },
+
+      font: {
+        family: "Arial, Helvetica, sans-serif",
+        color: "#111827"
+      }
+    };
+
+    const config = {
+      responsive: true,
+      displaylogo: false,
+
+      modeBarButtonsToRemove: [
+        "select2d",
+        "lasso2d",
+        "autoScale2d",
+        "toggleSpikelines"
+      ],
+
+      toImageButtonOptions: {
+        format: "png",
+        filename: "highway-mileage-by-engine-size-with-trendline",
+        height: 700,
+        width: 1100,
+        scale: 2
+      }
+    };
+
+    Plotly.newPlot(
+      "scatter-plot",
+      [scatterTrace, trendlineTrace],
+      layout,
+      config
+    );
+  </script>
+</body>
+</html>
